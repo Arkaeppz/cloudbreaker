@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLOUDBREAKER — Tow the Rain Down</title><link rel="stylesheet" href="styles.css"></head>
+<body><div id="app"><canvas id="c"></canvas>
+
+<!-- law bar: title + arithmetic law left, dry-front guidance right -->
+<div id="law">
+ <div id="lawmain"><h1>CLOUDBREAKER · 14 VALLEYS</h1><p>1 CLOUD = −120 FT/MIN · RAIN = CLIMB</p></div>
+ <div id="frontbox"><label>DRY FRONT</label><b id="front">2.4 KM</b><span id="guide">SAWAH KERING 750 M ↗</span></div>
+</div>
+
+<div id="compass"><span id="cM30">300</span><span id="cM15">315</span><b id="hdg">330°</b><span id="cP15">345</span><span id="cP30">000</span></div>
+<div id="help">SPACE tow · R rain · P pause</div>
+<div id="toast"></div>
+<div id="minimap"><div id="mmhead">VALLEY MAP</div><canvas id="mm" width="300" height="236"></canvas></div>
+
+<!-- mission board: 8 ranked valleys (burning/dry/saved), timer + hectares + priced reward -->
+<div id="board" hidden>
+ <div id="boardhead"><span>MISSION BOARD · 14 VALLEYS</span><span class="keys">KEYS 1–8</span></div>
+ <div id="boardrows"></div>
+ <div id="boardfoot"></div>
+</div>
+
+<!-- bottom strip: instruments + systems bars left, priced dilemma right -->
+<div id="hud">
+ <div id="leftcol">
+  <div id="toprow">
+   <div id="dials">
+    <div class="dial"><div class="diallab"><label>ALT</label><b id="alt">1,840</b></div><canvas id="dialAlt" width="176" height="176"></canvas></div>
+    <div class="dial"><div class="diallab"><label>KT</label><b id="spdval">112</b></div><canvas id="dialSpd" width="176" height="176"></canvas></div>
+    <span class="sub" id="stall">STALL 90 FT</span>
+   </div>
+   <div id="inst">
+    <div class="cell"><label>SINK</label><b id="sink">−240</b><span class="sub" id="sinksub">2 CLOUDS</span></div>
+    <div class="cell"><label>TOWED</label><b id="tow">2 / 3</b><span class="sub" id="drag">82% FULL</span></div>
+    <div class="cell"><label>SAVED</label><b id="saved">4 / 14</b><span class="sub" id="firesub">9 BURNING</span></div>
+   </div>
+  </div>
+  <div id="sysrow">
+   <div class="sys"><div class="syslab"><span>THROTTLE</span><em id="thrpct">68%</em></div><i class="track"><u id="thrfill"></u></i></div>
+   <div class="sys"><div class="syslab"><span>FUEL</span><em id="fuelpct">74%</em></div><i class="track"><u id="fuelfill"></u></i></div>
+   <div class="sys"><div class="syslab"><span>HULL</span><em id="hullpct">92%</em></div><i class="track"><u id="hullfill"></u></i></div>
+  </div>
+ </div>
+ <div id="dilemma">
+  <h2 id="dtitle">TOW THE THIRD CLOUD?</h2>
+  <div id="choices">
+   <p id="dleft"><b>TOW IT</b><em>Sawah Kering</em><span>sink <strong>−360</strong> · stall <strong>90</strong></span></p>
+   <p id="dright"><b>RAIN NOW</b><em>climb away</em><span>climb <strong>+180</strong> · <strong>41s</strong> left</span></p>
+  </div>
+  <div id="breadth"><span id="spd">6,420 PTS · 112 KT</span> · 18 CLOUDS · 9 FIRES · 6 GATES</div>
+ </div>
+</div>
+
+<!-- debrief ledger + priced refit: pick one, pay its cost, fly on -->
+<div id="debrief" hidden>
+ <div id="dbhead"><h1>THE RAIN CAME DOWN</h1><div class="grade">A ★★★★☆</div></div>
+ <p id="dbsub">YOU SAVED <b>11 / 14 VALLEYS</b> · DRY FRONT <b>2.4 KM</b></p>
+ <table>
+  <tr><td>Rain delivered</td><td>38,400 L</td></tr>
+  <tr><td>Hectares saved</td><td>612 HA</td></tr>
+  <tr><td>Clouds towed</td><td>17</td></tr>
+  <tr><td>Closest stall</td><td>42 FT</td></tr>
+  <tr><td>Score</td><td>18,940</td></tr>
+ </table>
+ <div class="route">●—●—●—●—●—●—●—●—●—●—●—○—○—○</div>
+ <div id="refithead"><span>HANGAR REFIT — PICK ONE</span><span class="keys">1–9 · ENTER FLY ON</span></div>
+ <div id="refits"></div>
+</div>
+
+<div id="touch"><button id="tTow">TOW</button><button id="tRain">RAIN</button></div>
+</div><script src="vendor/three.min.js"></script><script src="js/world.js"></script><script src="js/aircraft.js"></script><script src="js/systems.js"></script><script src="js/main.js"></script></body></html>
