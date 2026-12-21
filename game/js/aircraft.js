@@ -34,7 +34,7 @@ function airfoilWing(span,chord,thick,mat){const s=new THREE.Shape();
  s.moveTo(-chord/2,0);s.quadraticCurveTo(-chord/2,thick,chord*.12,thick*.82);
  s.quadraticCurveTo(chord/2,thick*.3,chord/2,0);
  s.quadraticCurveTo(chord/2,-thick*.32,-chord/2,0);
- const geo=new THREE.ExtrudeGeometry(s,{depth:span,bevelEnabled:true,bevelThickness:1.6,bevelSize:1.6,bevelSegments:1,steps:1});
+ const geo=new THREE.ExtrudeGeometry(s,{depth:span,bevelEnabled:true,bevelThickness:1.6,bevelSize:1.6,bevelSegments:3,steps:1});
  const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;return m}
 function decal(text){const cv=document.createElement('canvas');cv.width=512;cv.height=128;
  const g=cv.getContext('2d');g.clearRect(0,0,512,128);g.textAlign='center';
@@ -102,14 +102,14 @@ function makePlane(){const g=new THREE.Group(),
  finShape.quadraticCurveTo(-14,26,-2,33);finShape.quadraticCurveTo(9,30,12,12);
  finShape.quadraticCurveTo(13,4,12,0);finShape.lineTo(-15,0);
  const fin=new THREE.Mesh(new THREE.ExtrudeGeometry(finShape,
-  {depth:3.2,bevelEnabled:true,bevelThickness:.7,bevelSize:.7,bevelSegments:1}),teal);
+  {depth:3.2,bevelEnabled:true,bevelThickness:.7,bevelSize:.7,bevelSegments:3}),teal);
  fin.position.set(-57,7,-1.6);fin.castShadow=true;g.add(fin);
  g.add(box(7.5,24,4.6,rust,-66,18,0));
  g.add(box(2,22,4.8,brass,-61.5,18,0));
  /* landing gear, built on the axle: V-legs from fuselage hardpoints meet
     AT the axle ends, through-axle, full tyre + rim + spokes + hub visible,
     teardrop spat only over the tyre crown, never covering the wheel face */
- const axleY=-30,axleX=18;
+ const axleY=-27,axleX=18;
  g.add(tube(V3(axleX,axleY,-29),V3(axleX,axleY,29),1.8,steel));
  [-1,1].forEach(sd=>{const az=sd*28;
   g.add(tube(V3(27,-10.5,sd*8),V3(axleX,axleY,az),2.45,steel));
@@ -117,16 +117,16 @@ function makePlane(){const g=new THREE.Group(),
   g.add(tube(V3(14,-14.5,sd*6),V3(axleX,axleY,az),1.35,steel));
   g.add(sph(3,brass,27,-10.5,sd*8));g.add(sph(2.8,brass,1,-13,sd*8));
   g.add(sph(3.4,brass,axleX,axleY,az));
-  const spat=sph(10.5,teal,14.5,-20.5,az,1.55,.62,.52);g.add(spat);
-  g.add(box(24,2.2,1.3,rust,14.5,-19,az+sd*5.2));
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(11,4.3,14,36),tyre);
+  const spat=sph(8.6,teal,15,-19.5,az,1.5,.55,.5);g.add(spat);
+  g.add(box(20,1.9,1.2,rust,15,-18.2,az+sd*4.4));
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(8.6,3.4,18,44),tyre);
   wheel.position.set(axleX,axleY,az);wheel.castShadow=true;g.add(wheel);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(7.6,1.25,8,28),brass);
-  rim.position.set(axleX,axleY,az+sd*3.6);g.add(rim);
-  const hub=cyl(4.6,4.6,7.5,brass,axleX,axleY,az,18);hub.rotation.x=Math.PI/2;g.add(hub);
-  for(let k=0;k<6;k++){const sp=box(1.55,19.5,1.3,steel,axleX,axleY,az+sd*3.4);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(5.9,1.05,10,36),brass);
+  rim.position.set(axleX,axleY,az+sd*2.9);g.add(rim);
+  const hub=cyl(3.6,3.6,6.4,brass,axleX,axleY,az,18);hub.rotation.x=Math.PI/2;g.add(hub);
+  for(let k=0;k<6;k++){const sp=box(1.3,15,1.1,steel,axleX,axleY,az+sd*2.8);
    sp.rotation.z=k*Math.PI/6;g.add(sp)}
-  g.add(sph(2.6,rust,axleX,axleY,az+sd*4.6))});
+  g.add(sph(2.1,rust,axleX,axleY,az+sd*3.7))});
  /* tailwheel on its own strut + fork */
  g.add(tube(V3(-55,-7,0),V3(-60,-19,0),1.7,steel));
  [-1,1].forEach(sd=>g.add(tube(V3(-60,-18,sd*2.6),V3(-60,-22.5,sd*2.6),1.05,steel)));
@@ -158,7 +158,7 @@ function makePlane(){const g=new THREE.Group(),
  g.add(sph(9,teal,-13,15.5,0,1.5,.85,.72));
  /* pilot: adult proportions, rust jacket, goggles on the eyes, cream scarf
     streaming in connected overlapping segments from the neck ring */
- const pilot=new THREE.Group(),jacket=M(0x5f2a14,.8),glove=M(0x3a2a1c,.8),
+ const pilot=new THREE.Group(),jacket=M(0x6e3418,.62),glove=M(0x3a2a1c,.8),
   leather=M(0x4a2013,.68),hair=M(0x2e1c12,.85);
  const torso=cyl(7.8,10.2,29,jacket,0,1.5,0,24);torso.rotation.z=.07;torso.scale.z=.8;pilot.add(torso);
  pilot.add(sph(8.4,jacket,1,14.5,0,1,.6,1.38));
@@ -197,7 +197,7 @@ function makePlane(){const g=new THREE.Group(),
   pilot.add(sph(3.05,glove,18.2,-4.1,sd*5.2,1.1,.8,1))});
  pilot.add(tube(V3(18.4,-12,0),V3(18.1,-.5,0),1.55,dark));
  pilot.add(sph(2.45,glove,18.1,.4,0));
- pilot.position.set(9,14,0);g.add(pilot);
+ pilot.scale.setScalar(.74);pilot.position.set(8,9.5,0);g.add(pilot);
  /* rain tank strapped under the hull, spray bar on support struts, winch */
  const tank=cyl(8.2,8.2,42,brass,-16,-18,0,26);tank.rotation.z=Math.PI/2;g.add(tank);
  [-29,-16,-3].forEach(x=>{const band=new THREE.Mesh(new THREE.TorusGeometry(8.45,.95,8,30),dark);

@@ -1,7 +1,7 @@
 /* ---------- staged shots: hero left-third, dilemma in the bottom strip ---------- */
 function stage(name){
  const cfgs={
-  cover:{pos:V3(-430,392,310),heading:-.52,tow:2,alt:1840,saved:4,score:6420,camF:185,camS:242,camU:94},
+  cover:{pos:V3(-430,392,310),heading:-.52,tow:2,alt:1840,saved:4,score:6420,camF:168,camS:218,camU:76},
   rain:{pos:V3(-702,438,197),heading:-.6,tow:3,alt:1510,saved:7,score:9870,rain:true,camF:-345,camS:172,camU:112},
   valley:{pos:V3(520,352,470),heading:2.5,tow:1,alt:1180,saved:9,score:12440,camF:212,camS:382,camU:80},
   debrief:{pos:V3(-240,286,660),heading:-.18,tow:0,alt:940,saved:11,score:18940,camF:235,camS:478,camU:112}};
@@ -48,7 +48,7 @@ function stage(name){
  if(name==='cover'){const third=clouds[5];third.scale.setScalar(.8);
   third.position.copy(S.pos).add(V3(Math.cos(c.heading)*560+Math.sin(c.heading)*-430,248,
    Math.sin(c.heading)*560-Math.cos(c.heading)*-430));third.userData.water=92}
- plane.position.copy(S.pos);plane.rotation.set(.06,-S.heading,-.05);
+ plane.position.copy(S.pos);plane.rotation.set(name==='cover'?.42:.06,-S.heading,name==='cover'?-.20:-.05);
  if(plane.userData.prop)plane.userData.prop.rotation.x=.7;
  const fwd=V3(Math.cos(c.heading),0,Math.sin(c.heading)),
   side=V3(Math.sin(c.heading),0,-Math.cos(c.heading));
@@ -60,21 +60,28 @@ function stage(name){
  camera.updateMatrixWorld();
  if(name==='cover'){const gt=gates[0].g,dir=new THREE.Vector3(),right=new THREE.Vector3();
   camera.getWorldDirection(dir);right.crossVectors(dir,V3(0,1,0)).normalize();
-  gt.position.copy(camera.position).add(dir.multiplyScalar(345)).add(right.clone().multiplyScalar(88));
-  gt.position.y+=16;gt.scale.setScalar(1.12);gt.lookAt(camera.position);
+  gt.position.copy(camera.position).add(dir.multiplyScalar(390)).add(right.clone().multiplyScalar(112));
+  gt.position.y+=10;gt.scale.setScalar(1.02);gt.lookAt(camera.position);
   const glab=gt.children[gt.children.length-1];if(glab&&glab.isSprite)glab.scale.set(84,25,1);
   /* towed pair placed in camera space: upper-left, ropes cross the frame */
   const d2=new THREE.Vector3();camera.getWorldDirection(d2);
-  S.towed.forEach((cl,i)=>{cl.scale.setScalar(.62-i*.07);
-   cl.position.copy(camera.position).add(d2.clone().multiplyScalar(485+i*85))
-    .add(right.clone().multiplyScalar(-265+i*155));cl.position.y+=92+i*46})}
- valleys.forEach(v=>{if(v.group&&v.pos.distanceTo(camera.position)<(name==='cover'?380:620))v.group.visible=false});
+  S.towed.forEach((cl,i)=>{cl.scale.setScalar(.74-i*.08);
+   cl.position.copy(camera.position).add(d2.clone().multiplyScalar(470+i*80))
+    .add(right.clone().multiplyScalar(-275+i*150));cl.position.y+=78+i*42});
+  /* burning valley foreground lower-left: the priced loser in frame */
+  const fv=valleys.find(v=>v.name==='Sawah Kering');
+  if(fv&&fv.group){fv.group.visible=true;fv.group.scale.setScalar(1.25);
+   fv.group.position.copy(camera.position).add(d2.clone().multiplyScalar(760))
+    .add(right.clone().multiplyScalar(-385));fv.group.position.y-=138;
+   if(fv.label){fv.label.visible=true;fv.label.scale.set(190,56,1);
+    fv.label.position.copy(fv.group.position).add(V3(0,190,0))}}}
+ valleys.forEach(v=>{if(v.group&&v.name!=='Sawah Kering'&&v.pos.distanceTo(camera.position)<(name==='cover'?380:620))v.group.visible=false});
  if(name==='rain')valleys.forEach(v=>{if(v.group)v.group.visible=v.name==='Sawah Kering'});
  gates.forEach((gt,i)=>gt.g.visible=i===0);
  const slab=scene.getObjectByName('striplabel');if(slab)slab.visible=name==='rain';
  valleys.forEach(v=>{if(!v.label)return;
   const p=v.label.position.clone().project(camera);
-  v.label.visible=!!(name==='cover'&&v.fire&&!v.saved&&
+  v.label.visible=v.name==='Sawah Kering'&&name==='cover'?true:!!(name==='cover'&&v.fire&&!v.saved&&
    v.pos.distanceTo(S.pos)>520&&v.pos.distanceTo(S.pos)<1150&&Math.abs(p.x)<.8&&p.y<.86)});
  clouds.forEach(c=>{if(!c.userData.towed&&c.position.distanceTo(camera.position)<900){c.position.y+=920;c.position.x+=620}});
  const titles={cover:'TOW THE THIRD CLOUD?',rain:'RAIN NOW OR CARRY ON?',

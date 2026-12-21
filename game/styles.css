@@ -97,7 +97,7 @@ canvas{display:block;width:100%;height:100%}
 #dright em{color:#ffc9a3}
 #choices span{display:block;margin-top:3px;font-size:22px;font-weight:600;color:#f4efe4;white-space:nowrap}
 #choices strong{font-size:34px;font-weight:900;color:var(--gold)}
-#breadth{margin-top:6px;font-size:22px;font-weight:800;letter-spacing:.2px;color:#fff;white-space:nowrap}
+#breadth{margin-top:6px;font-size:19px;font-weight:800;letter-spacing:.2px;color:#fff;white-space:nowrap}
 
 /* ---- debrief ledger + hangar refit grid: 9 priced items, owned states ---- */
 #debrief{position:absolute;right:24px;top:100px;width:812px;padding:12px 24px 13px;
