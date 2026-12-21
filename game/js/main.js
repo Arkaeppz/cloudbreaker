@@ -1,10 +1,10 @@
 /* ---------- staged shots: hero left-third, dilemma in the bottom strip ---------- */
 function stage(name){
  const cfgs={
-  cover:{pos:V3(-430,392,310),heading:-.52,tow:2,alt:1840,saved:4,score:6420,camF:300,camS:370,camU:158},
-  rain:{pos:V3(-702,438,197),heading:-.6,tow:3,alt:1510,saved:7,score:9870,rain:true,camF:-430,camS:205,camU:138},
-  valley:{pos:V3(520,352,470),heading:2.5,tow:1,alt:1180,saved:9,score:12440,camF:265,camS:475,camU:96},
-  debrief:{pos:V3(-240,286,660),heading:-.18,tow:0,alt:940,saved:11,score:18940,camF:255,camS:530,camU:128}};
+  cover:{pos:V3(-430,392,310),heading:-.52,tow:2,alt:1840,saved:4,score:6420,camF:185,camS:242,camU:94},
+  rain:{pos:V3(-702,438,197),heading:-.6,tow:3,alt:1510,saved:7,score:9870,rain:true,camF:-345,camS:172,camU:112},
+  valley:{pos:V3(520,352,470),heading:2.5,tow:1,alt:1180,saved:9,score:12440,camF:212,camS:382,camU:80},
+  debrief:{pos:V3(-240,286,660),heading:-.18,tow:0,alt:940,saved:11,score:18940,camF:235,camS:478,camU:112}};
  const c=cfgs[name]||cfgs.cover;
  S.pos.copy(c.pos);S.heading=c.heading;S.alt=c.alt;S.saved=c.saved;S.score=c.score;
  S.speed=140-c.tow*14;S.rainLitres=38400;S.haSaved=612;S.towedCount=17;S.closestStall=42;
@@ -31,9 +31,18 @@ function stage(name){
  S.towed=[];clouds.forEach(x=>{x.userData.towed=false;x.userData.rain.visible=false;x.visible=true});
  for(let i=0;i<c.tow;i++){const cl=clouds[i];cl.userData.towed=true;S.towed.push(cl);
   cl.userData.water=[86,78,64][i];
-  cl.scale.setScalar(name==='rain'?.42:.68);
-  const back=name==='rain'?360+i*175:285+i*165,sideOff=name==='rain'?(i-1)*150+80:(i-1)*96;
-  cl.position.copy(S.pos).add(V3(-Math.cos(c.heading)*back,66+i*30,
+  cl.scale.setScalar(name==='rain'?.44:.58);
+  const back=name==='rain'?360+i*175:238+i*148,sideOff=name==='rain'?(i-1)*150+80:(i-1)*118-30;
+  if(name==='cover'){/* towed pair swings wide upper-left, ropes readable */
+   const px=Math.sin(c.heading),pz=-Math.cos(c.heading),off=-245+i*115,bk=175+i*115;
+   cl.scale.setScalar(.5);
+   cl.position.copy(S.pos).add(V3(-Math.cos(c.heading)*bk+px*off,34+i*30,
+    -Math.sin(c.heading)*bk+pz*off))}
+  else if(name==='rain'){/* raining pair ahead-below the tug, shafts on the valley */
+   const px=Math.sin(c.heading),pz=-Math.cos(c.heading),off=-170+i*165,fw=215+i*115;
+   cl.position.copy(S.pos).add(V3(Math.cos(c.heading)*fw+px*off,-52-i*14,
+    Math.sin(c.heading)*fw+pz*off))}
+  else cl.position.copy(S.pos).add(V3(-Math.cos(c.heading)*back,66+i*30,
    -Math.sin(c.heading)*back+sideOff));
   cl.userData.rain.visible=!!c.rain}
  if(name==='cover'){const third=clouds[5];third.scale.setScalar(.8);
@@ -45,15 +54,21 @@ function stage(name){
   side=V3(Math.sin(c.heading),0,-Math.cos(c.heading));
  camera.position.copy(S.pos).add(fwd.multiplyScalar(c.camF)).add(side.multiplyScalar(c.camS));
  camera.position.y+=c.camU;
- const lookOff=name==='valley'?-230:name==='debrief'?300:0;
+ const lookOff=name==='valley'?-230:name==='debrief'?255:0;
  camera.lookAt(S.pos.x-Math.cos(c.heading)*40+Math.sin(c.heading)*lookOff,S.pos.y-34,
   S.pos.z-Math.sin(c.heading)*40-Math.cos(c.heading)*lookOff);
  camera.updateMatrixWorld();
  if(name==='cover'){const gt=gates[0].g,dir=new THREE.Vector3(),right=new THREE.Vector3();
   camera.getWorldDirection(dir);right.crossVectors(dir,V3(0,1,0)).normalize();
-  gt.position.copy(camera.position).add(dir.multiplyScalar(1020)).add(right.multiplyScalar(158));
-  gt.position.y+=20;gt.scale.setScalar(2.15);gt.lookAt(camera.position)}
- valleys.forEach(v=>{if(v.group&&v.pos.distanceTo(camera.position)<(name==='cover'?780:620))v.group.visible=false});
+  gt.position.copy(camera.position).add(dir.multiplyScalar(345)).add(right.clone().multiplyScalar(88));
+  gt.position.y+=16;gt.scale.setScalar(1.12);gt.lookAt(camera.position);
+  const glab=gt.children[gt.children.length-1];if(glab&&glab.isSprite)glab.scale.set(84,25,1);
+  /* towed pair placed in camera space: upper-left, ropes cross the frame */
+  const d2=new THREE.Vector3();camera.getWorldDirection(d2);
+  S.towed.forEach((cl,i)=>{cl.scale.setScalar(.62-i*.07);
+   cl.position.copy(camera.position).add(d2.clone().multiplyScalar(485+i*85))
+    .add(right.clone().multiplyScalar(-265+i*155));cl.position.y+=92+i*46})}
+ valleys.forEach(v=>{if(v.group&&v.pos.distanceTo(camera.position)<(name==='cover'?380:620))v.group.visible=false});
  if(name==='rain')valleys.forEach(v=>{if(v.group)v.group.visible=v.name==='Sawah Kering'});
  gates.forEach((gt,i)=>gt.g.visible=i===0);
  const slab=scene.getObjectByName('striplabel');if(slab)slab.visible=name==='rain';
@@ -61,7 +76,7 @@ function stage(name){
   const p=v.label.position.clone().project(camera);
   v.label.visible=!!(name==='cover'&&v.fire&&!v.saved&&
    v.pos.distanceTo(S.pos)>520&&v.pos.distanceTo(S.pos)<1150&&Math.abs(p.x)<.8&&p.y<.86)});
- clouds.forEach(c=>{if(!c.userData.towed&&c.position.distanceTo(camera.position)<780){c.position.y+=540;c.position.x+=260}});
+ clouds.forEach(c=>{if(!c.userData.towed&&c.position.distanceTo(camera.position)<900){c.position.y+=920;c.position.x+=620}});
  const titles={cover:'TOW THE THIRD CLOUD?',rain:'RAIN NOW OR CARRY ON?',
   valley:'RAIN NOW OR FLY ON?',debrief:''};
  $('dtitle').textContent=titles[name]||titles.cover;

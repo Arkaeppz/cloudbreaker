@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CLOUDBREAKER — Tow the Rain Down</title><link rel="stylesheet" href="styles.css"></head>
+<title>CLOUDBREAKER — Tow 3 rain clouds to 14 burning valleys: every cloud on the cable sinks you 120 ft/min, release = rain + climb · 18 clouds · 9 fire fronts · 6 wind gates</title><link rel="stylesheet" href="styles.css"></head>
 <body><div id="app"><canvas id="c"></canvas>
 
 <!-- law bar: title + arithmetic law left, dry-front guidance right -->
@@ -20,25 +20,23 @@
  <div id="boardfoot"></div>
 </div>
 
-<!-- bottom strip: instruments + systems bars left, priced dilemma right -->
+<!-- bottom strip: six-dial instrument cluster + priced cells left,
+     priced dilemma right. Every dial is live state, needle + number. -->
 <div id="hud">
  <div id="leftcol">
-  <div id="toprow">
-   <div id="dials">
-    <div class="dial"><div class="diallab"><label>ALT</label><b id="alt">1,840</b></div><canvas id="dialAlt" width="176" height="176"></canvas></div>
-    <div class="dial"><div class="diallab"><label>KT</label><b id="spdval">112</b></div><canvas id="dialSpd" width="176" height="176"></canvas></div>
-    <span class="sub" id="stall">STALL 90 FT</span>
-   </div>
-   <div id="inst">
-    <div class="cell"><label>SINK</label><b id="sink">−240</b><span class="sub" id="sinksub">2 CLOUDS</span></div>
-    <div class="cell"><label>TOWED</label><b id="tow">2 / 3</b><span class="sub" id="drag">82% FULL</span></div>
-    <div class="cell"><label>SAVED</label><b id="saved">4 / 14</b><span class="sub" id="firesub">9 BURNING</span></div>
-   </div>
+  <div id="dials">
+   <div class="dial"><label>ALT FT</label><canvas id="dialAlt" width="192" height="192"></canvas><b id="alt">1,840</b></div>
+   <div class="dial"><label>SPEED KT</label><canvas id="dialSpd" width="192" height="192"></canvas><b id="spdval">112</b></div>
+   <div class="dial"><label>HEADING</label><canvas id="dialHdg" width="192" height="192"></canvas><b id="hdgval">330°</b></div>
+   <div class="dial"><label>THROTTLE</label><canvas id="dialThr" width="192" height="192"></canvas><b id="thrpct">68%</b></div>
+   <div class="dial"><label>FUEL</label><canvas id="dialFuel" width="192" height="192"></canvas><b id="fuelpct">74%</b></div>
+   <div class="dial"><label>HULL</label><canvas id="dialHull" width="192" height="192"></canvas><b id="hullpct">92%</b></div>
   </div>
-  <div id="sysrow">
-   <div class="sys"><div class="syslab"><span>THROTTLE</span><em id="thrpct">68%</em></div><i class="track"><u id="thrfill"></u></i></div>
-   <div class="sys"><div class="syslab"><span>FUEL</span><em id="fuelpct">74%</em></div><i class="track"><u id="fuelfill"></u></i></div>
-   <div class="sys"><div class="syslab"><span>HULL</span><em id="hullpct">92%</em></div><i class="track"><u id="hullfill"></u></i></div>
+  <div id="inst">
+   <div class="cell"><label>SINK</label><b id="sink">−240</b><span class="sub" id="sinksub">2 CLOUDS</span></div>
+   <div class="cell"><label>TOWED</label><b id="tow">2 / 3</b><span class="sub" id="drag">82% FULL</span></div>
+   <div class="cell"><label>SAVED</label><b id="saved">4 / 14</b><span class="sub" id="firesub">7 BURNING</span></div>
+   <div class="cell"><label>STALL</label><b id="stallval">90</b><span class="sub" id="stall">FT MARGIN</span></div>
   </div>
  </div>
  <div id="dilemma">

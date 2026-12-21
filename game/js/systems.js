@@ -52,7 +52,7 @@ function renderBoard(){$('boardrows').innerHTML=missionList().map((v,i)=>{
   '<span class="mstat">'+stat+'</span>'+
   '<span class="mreward">+'+fmt(v.reward)+'</span></div>'}).join('');
  const burning=valleys.filter(v=>v.fire&&!v.saved).length;
- $('boardfoot').textContent='▶ TARGET '+(S.mission?S.mission.name.toUpperCase():'—')+
+ $('boardfoot').textContent='▶ '+(S.mission?S.mission.name.toUpperCase():'—')+
   ' · '+S.saved+'/14 SAVED · '+burning+' BURNING'}
 
 function towOrRelease(){if(S.over)return;
@@ -147,33 +147,63 @@ function endGame(won){if(S.over)return;S.over=true;
  $('compass').style.display='none';$('minimap').style.display='none';$('board').hidden=true;document.body.classList.remove('board-open')}
 
 const pad3=n=>String(((Math.round(n)%360)+360)%360).padStart(3,'0');
-/* analog ALT/KT dials: brass bezel, tick ring, red arc, needle from live
-   state (altitude / speed) — flown instruments, not decoration */
-function drawDial(id,frac,color,redFrom){const cv=$(id);if(!cv)return;
- const g=cv.getContext('2d'),W=cv.width,c=W/2,R=W/2-7;
- g.clearRect(0,0,W,W);
- g.beginPath();g.arc(c,c,R,0,6.29);g.fillStyle='#0c1420';g.fill();
- g.lineWidth=7;g.strokeStyle='#c9973f';g.stroke();
+/* six analog dials: brass bezel, value arc, tick ring, red/low zone,
+   needle from live state — flown instruments, not decoration */
+function dialFace(g,c,R){const bez=g.createRadialGradient(c-R*.4,c-R*.45,R*.2,c,c,R);
+ bez.addColorStop(0,'#f0c268');bez.addColorStop(.75,'#c9973f');bez.addColorStop(1,'#7a5518');
+ g.beginPath();g.arc(c,c,R,0,6.29);g.fillStyle=bez;g.fill();
+ const face=g.createRadialGradient(c,c-R*.3,R*.15,c,c,R);
+ face.addColorStop(0,'#1a2c3e');face.addColorStop(1,'#0a141f');
+ g.beginPath();g.arc(c,c,R-9,0,6.29);g.fillStyle=face;g.fill();
+ g.beginPath();g.arc(c,c,R-9,Math.PI*1.05,Math.PI*1.65);
+ g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.20)';g.stroke()}
+function drawDial(id,frac,color,zone){const cv=$(id);if(!cv)return;
+ const g=cv.getContext('2d'),W=cv.width,c=W/2,R=W/2-4;
+ g.clearRect(0,0,W,W);dialFace(g,c,R);
  const a0=Math.PI*.75,a1=Math.PI*2.25,ang=f=>a0+(a1-a0)*clamp(f,0,1);
- g.beginPath();g.arc(c,c,R-13,ang(0),ang(1));g.lineWidth=9;
- g.strokeStyle='rgba(127,212,193,.28)';g.stroke();
- if(redFrom<1){g.beginPath();g.arc(c,c,R-13,ang(redFrom),ang(1));
-  g.strokeStyle='rgba(255,92,66,.85)';g.stroke()}
- for(let k=0;k<=10;k++){const a=ang(k/10),big=k%5===0;
+ g.lineCap='round';
+ g.beginPath();g.arc(c,c,R-24,ang(0),ang(1));g.lineWidth=13;
+ g.strokeStyle='rgba(127,212,193,.22)';g.stroke();
+ if(zone&&zone[1]>zone[0]){g.beginPath();g.arc(c,c,R-24,ang(zone[0]),ang(zone[1]));
+  g.strokeStyle='rgba(255,92,66,.9)';g.stroke()}
+ g.beginPath();g.arc(c,c,R-24,ang(0),ang(Math.max(frac,.012)));
+ g.strokeStyle=color;g.stroke();
+ for(let k=0;k<=20;k++){const a=ang(k/20),big=k%5===0;
   g.beginPath();
-  g.moveTo(c+Math.cos(a)*(R-(big?30:24)),c+Math.sin(a)*(R-(big?30:24)));
-  g.lineTo(c+Math.cos(a)*(R-19),c+Math.sin(a)*(R-19));
-  g.lineWidth=big?6:4;g.strokeStyle='#f6e7c4';g.stroke()}
+  g.moveTo(c+Math.cos(a)*(R-(big?46:40)),c+Math.sin(a)*(R-(big?46:40)));
+  g.lineTo(c+Math.cos(a)*(R-33),c+Math.sin(a)*(R-33));
+  g.lineWidth=big?6:3.5;g.strokeStyle='#f6e7c4';g.stroke()}
  const na=ang(frac);
- g.beginPath();g.moveTo(c-Math.cos(na)*16,c-Math.sin(na)*16);
- g.lineTo(c+Math.cos(na)*(R-24),c+Math.sin(na)*(R-24));
- g.lineWidth=8;g.lineCap='round';g.strokeStyle=color;g.stroke();
- g.beginPath();g.arc(c,c,11,0,6.29);g.fillStyle='#c9973f';g.fill();
- g.beginPath();g.arc(c,c,5,0,6.29);g.fillStyle='#2a1408';g.fill()}
+ g.beginPath();g.moveTo(c-Math.cos(na)*20,c-Math.sin(na)*20);
+ g.lineTo(c+Math.cos(na)*(R-38),c+Math.sin(na)*(R-38));
+ g.lineWidth=9;g.strokeStyle='#ffffff';g.stroke();
+ g.beginPath();g.arc(c,c,12,0,6.29);g.fillStyle='#e8a81e';g.fill();
+ g.beginPath();g.arc(c,c,5.5,0,6.29);g.fillStyle='#2a1408';g.fill()}
+/* heading dial: fixed compass rose, needle on the live heading */
+function drawCompass(hdg){const cv=$('dialHdg');if(!cv)return;
+ const g=cv.getContext('2d'),W=cv.width,c=W/2,R=W/2-4;
+ g.clearRect(0,0,W,W);dialFace(g,c,R);
+ for(let k=0;k<36;k++){const a=k/36*Math.PI*2,big=k%9===0;
+  g.beginPath();
+  g.moveTo(c+Math.sin(a)*(R-(big?34:28)),c-Math.cos(a)*(R-(big?34:28)));
+  g.lineTo(c+Math.sin(a)*(R-18),c-Math.cos(a)*(R-18));
+  g.lineWidth=big?6:3;g.lineCap='round';
+  g.strokeStyle=big?'#ffd166':'rgba(246,231,196,.75)';g.stroke()}
+ g.font='900 40px Arial';g.textAlign='center';g.textBaseline='middle';
+ [['N',0,'#ff8c42'],['E',90,'#f6e7c4'],['S',180,'#f6e7c4'],['W',270,'#f6e7c4']]
+  .forEach(([t,d,col])=>{const a=d*Math.PI/180;
+   g.fillStyle=col;g.fillText(t,c+Math.sin(a)*(R-56),c-Math.cos(a)*(R-56))});
+ const na=hdg*Math.PI/180;
+ g.beginPath();g.moveTo(c-Math.sin(na)*24,c+Math.cos(na)*24);
+ g.lineTo(c+Math.sin(na)*(R-36),c-Math.cos(na)*(R-36));
+ g.lineWidth=10;g.lineCap='round';g.strokeStyle='#7fe8d8';g.stroke();
+ g.beginPath();g.arc(c,c,12,0,6.29);g.fillStyle='#e8a81e';g.fill();
+ g.beginPath();g.arc(c,c,5.5,0,6.29);g.fillStyle='#2a1408';g.fill()}
 function updateHUD(){const sink=sinkRate(),
  water=S.towed.length?Math.round(S.towed.reduce((a,c)=>a+c.userData.water,0)/S.towed.length):0;
  $('alt').textContent=fmt(S.alt);
- $('stall').textContent='STALL '+stallMargin()+' FT'+(S.boost>0?' · GATE':'');
+ $('stallval').textContent=stallMargin();
+ $('stall').textContent='FT MARGIN'+(S.boost>0?' · GATE RELIEF':'');
  $('sink').textContent=(sink>0?'−'+sink:'+'+Math.abs(sink||180));
  $('sinksub').textContent=S.towed.length+' CLOUD'+(S.towed.length===1?'':'S');
  $('tow').textContent=S.towed.length+' / '+S.ropeCap;
@@ -184,19 +214,23 @@ function updateHUD(){const sink=sinkRate(),
  $('hdg').textContent=pad3(hdg)+'°';
  $('cM30').textContent=pad3(hdg-30);$('cM15').textContent=pad3(hdg-15);
  $('cP15').textContent=pad3(hdg+15);$('cP30').textContent=pad3(hdg+30);
- $('spd').textContent=fmt(S.score)+' PTS · '+Math.round(S.speed)+' KT';
+ $('spd').textContent=fmt(S.score)+' PTS';
  $('spdval').textContent=Math.round(S.speed);
- drawDial('dialAlt',S.alt/3200,'#ffd166',.88);
- drawDial('dialSpd',S.speed/200,'#7fd4c1',.82);
+ $('hdgval').textContent=pad3(hdg)+'°';
+ drawDial('dialAlt',S.alt/3200,'#ffd166',[0,.2]);
+ drawDial('dialSpd',S.speed/200,'#7fd4c1',[.82,1]);
+ drawCompass(hdg);
+ drawDial('dialThr',S.throttle/100,'#ff8c42',null);
+ drawDial('dialFuel',S.fuel/100,'#ffd166',[0,.22]);
+ drawDial('dialHull',S.hull/100,'#2ec4a6',[0,.25]);
  $('front').textContent=S.front.toFixed(1)+' KM';
  const v=targetValley();
  if(v){const d=Math.round(v.pos.distanceTo(S.pos)),
    rel=Math.atan2(v.pos.z-S.pos.z,v.pos.x-S.pos.x)-S.heading,
    arrow=Math.abs(rel)<.4?'↑':rel>0?'↗':'↖';
   $('guide').textContent=v.name.toUpperCase()+' '+fmt(d)+' M '+arrow}
- for(const[id,val]of[['thr',S.throttle],['fuel',S.fuel],['hull',S.hull]]){
-  $(id+'fill').style.width=clamp(val,0,100)+'%';
-  $(id+'pct').textContent=Math.round(val)+'%'}
+ for(const[id,val]of[['thr',S.throttle],['fuel',S.fuel],['hull',S.hull]])
+  $(id+'pct').textContent=Math.round(val)+'%';
  if(!$('board').hidden)renderBoard();
  drawMinimap()}
 let mmTick=0;
